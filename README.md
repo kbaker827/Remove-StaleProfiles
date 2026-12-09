@@ -63,7 +63,7 @@ A PowerShell script that scans all Windows user profiles on a machine and remove
 | Code | Meaning |
 |---|---|
 | `0` | Success (including dry runs) |
-| `1` | One or more profiles failed to process or remove |
+| `1` | One or more profiles failed to process or remove, or were unregistered but their folder was left behind (files in use) |
 | `2` | Not elevated, or profiles could not be queried |
 
 ## Example output
