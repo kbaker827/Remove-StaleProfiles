@@ -52,7 +52,8 @@
     .\Remove-StaleProfiles.ps1 -DaysInactive 60 -Force -ReportPath C:\Logs\profiles.csv
 
 .NOTES
-    Exit codes: 0 = success, 1 = one or more removals failed, 2 = not elevated / fatal error.
+    Exit codes: 0 = success, 1 = one or more removals failed or left the folder behind,
+    2 = not elevated / fatal error.
 #>
 
 [CmdletBinding(SupportsShouldProcess)]
@@ -410,6 +411,13 @@ function Write-Summary {
     if ($orphans) { Write-Log "  Orphan folders   : $orphans (not deleted; review manually)" 'WARN' }
 }
 
+function Get-ExitCode {
+    <# 1 if any removal failed or left its folder behind (Partial), else 0. #>
+    param([object[]]$Rows)
+    if ((Get-RowCount $Rows { $_.Result -in 'Failed', 'Partial' }) -gt 0) { return 1 }
+    return 0
+}
+
 function Write-Header {
     param([datetime]$Cutoff, [bool]$IsLive)
     Write-Log '=================================================='
@@ -464,8 +472,7 @@ function Invoke-StaleProfileCleanup {
     if ($script:LogFile) { Write-Log "Log written to: $($script:LogFile)" }
     Write-Log '=================================================='
 
-    if ((Get-RowCount $rows { $_.Result -eq 'Failed' }) -gt 0) { return 1 }
-    return 0
+    return Get-ExitCode -Rows $rows
 }
 
 # Dot-sourcing (e.g. from Pester) loads the functions without running anything.

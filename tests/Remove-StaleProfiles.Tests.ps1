@@ -257,3 +257,16 @@ Describe 'Remove-UserProfile' {
         Remove-UserProfile -UserProfile (New-FakeProfile -Path (Join-Path $TestDrive 'gone')) -Label 'x' | Should -Be 'Removed'
     }
 }
+
+Describe 'Get-ExitCode' {
+    It 'returns <Code> for results <Results>' -ForEach @(
+        @{ Results = @('Removed', 'Keep'); Code = 0 }
+        @{ Results = @('DryRun');          Code = 0 }
+        @{ Results = @();                  Code = 0 }
+        @{ Results = @('Removed', 'Failed');  Code = 1 }
+        @{ Results = @('Removed', 'Partial'); Code = 1 }
+    ) {
+        $rows = @($Results | ForEach-Object { [pscustomobject]@{ Result = $_ } })
+        Get-ExitCode -Rows $rows | Should -Be $Code
+    }
+}
