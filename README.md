@@ -1,5 +1,7 @@
 # Remove-StaleProfiles
 
+[![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/goofoo)
+
 A PowerShell script that scans all Windows user profiles on a machine and removes any that have not been used in the last 90 days (configurable). It removes both the profile folder under `C:\Users\` and the matching registry entry, freeing disk space on shared workstations and servers where old accounts pile up.
 
 ## Features
